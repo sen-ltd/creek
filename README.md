@@ -232,3 +232,11 @@ npm run stats      # rebuild every number in this README
 ## License
 
 MIT
+
+<!-- sen-publish:links -->
+## Links
+
+- 🌐 Demo: https://sen.ltd/portfolio/creek/
+- 📝 記事: https://qiita.com/sen-ltd/items/e3b81979aae5e1c222d3
+- 📝 dev.to: https://dev.to/sendotltd/creek-a-puzzle-with-a-closed-form-and-why-the-numbers-on-the-edge-of-the-paper-are-the-ones-to-8od
+<!-- /sen-publish:links -->
