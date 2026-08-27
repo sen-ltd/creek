@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Creek — the numbers sit on the corners, not in the cells</title>
+    <meta
+      name="description"
+      content="Creek in the browser with five rule sets inside. Every number sits on a corner of the grid and counts the shaded cells among the (up to) four squares touching it; the unshaded cells must form one connected creek. Show every corner and the board has a closed form — it is the chequerboard-signed running total of the clues — so the whole puzzle lives in which numbers you rub out."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308131a'/%3E%3Crect x='4' y='4' width='11' height='11' rx='2' fill='%231b3140'/%3E%3Crect x='17' y='17' width='11' height='11' rx='2' fill='%231b3140'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23f2ecdf'/%3E%3Ctext x='16' y='20.5' font-size='9' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%2310222c'%3E2%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Cre<span>ek</span></h1>
+        <p class="sub">
+          The numbers are not in the cells — they sit on the <strong>corners</strong>.
+          Each one counts the shaded cells among the (at most) four squares that
+          touch it, and every unshaded cell must join one connected
+          <strong>creek</strong>. Click a cell to cycle shaded → creek → empty;
+          right-click erases. <em>Show every corner and the answer has a closed
+          form</em>, so the whole puzzle is in the corners the setter rubbed out.
+        </p>
+      </header>
+
+      <div class="legend">
+        <span><i class="bank-demo"></i> shaded bank</span>
+        <span><i class="water-demo"></i> creek (unshaded)</span>
+        <span><i class="num-demo">2</i> two of my four cells are shaded</span>
+        <span><i class="bad-demo"></i> impossible corner, or a stranded creek</span>
+      </div>
+
+      <div id="wrap">
+        <div id="stage">
+          <div id="board" aria-label="creek board"></div>
+        </div>
+      </div>
+
+      <div class="hud"><span id="status"></span></div>
+
+      <div class="controls">
+        <label
+          >Size
+          <select id="size">
+            <option value="6" selected>6×6</option>
+            <option value="8">8×8</option>
+            <option value="10">10×10</option>
+          </select>
+        </label>
+        <label
+          >Rules
+          <select id="rules">
+            <option value="count">count — one corner at a time</option>
+            <option value="linear">linear — the whole clue system, row-reduced</option>
+            <option value="pair" selected>pair — two corners, exactly</option>
+            <option value="connect">connect — the creek is one piece</option>
+            <option value="probe">probe — assume a colour and watch it fail</option>
+          </select>
+        </label>
+        <button id="new">New board</button>
+        <button id="hint">Hint</button>
+        <button id="solve">Solve</button>
+        <button id="clear">Clear</button>
+      </div>
+
+      <section class="notes">
+        <h2>A puzzle with a closed form</h2>
+        <p>
+          A corner of the paper touches exactly <strong>one</strong> cell, so it
+          simply names that cell. An edge corner touches two, an interior corner
+          four. Write <em>C(i,j)</em> for the number on corner <em>(i,j)</em>;
+          then <em>C</em> is the mixed second difference of the board, and
+          inclusion–exclusion inverts it:
+        </p>
+        <p style="text-align: center">
+          <code>x[r][c] = Σ<sub>i≤r, j≤c</sub> (−1)<sup>(r−i)+(c−j)</sup> · C(i,j)</code>
+        </p>
+        <p>
+          The answer is the <strong>chequerboard-signed running total of the
+          clues</strong>. A fully clued Creek board is therefore never
+          ambiguous, never needs the connectivity rule and never needs a search
+          — and <code>count</code>, the weakest rung in the ladder, finishes
+          100% of them, because repeatedly counting a corner with one unknown
+          cell <em>is</em> that scan. Everything difficult about Creek is in
+          the numbers the setter rubbed out.
+        </p>
+
+        <h2>Rub out the border and the ambiguity is a rank-one pattern</h2>
+        <p>
+          Erase the whole outer ring of corners and only genuine 2×2 windows
+          remain. Two boards that agree on every 2×2 sum differ by a
+          <em>d</em> whose chequerboard twist has vanishing mixed second
+          difference, so <em>d[i][j] = (−1)<sup>i+j</sup>(u<sub>i</sub> +
+          v<sub>j</sub>)</em>: the kernel has dimension <em>w+h−1</em>, and
+          restricted to ±1 it is a catalogue of three shapes — a whole row, a
+          whole column, or a row-and-column cross, flipped in alternation.
+          That is a lot of algebraic freedom and almost no combinatorial
+          freedom: nearly every border-erased board is still unique, and when
+          one is not, the second solution can be read straight off the answer
+          with no search at all.
+        </p>
+
+        <h2>Five rule sets</h2>
+        <p>
+          <strong>count</strong> reads one corner: a cardinality constraint on
+          four cells, which is already the strongest thing that scope allows.
+          <strong>linear</strong> row-reduces the entire clue system once, at
+          build time, and bound-propagates on the reduced rows — this is the
+          triangular scan, rediscovered rather than hard-coded.
+          <strong>pair</strong> takes two corners one step apart, which share a
+          domino, and enumerates their six cells exactly; this is where
+          subtracting two adjacent numbers lives, and unlike the row reduction
+          it is allowed to know a cell is an integer.
+          <strong>connect</strong> is the only non-linear rule in the ladder.
+          <strong>probe</strong> assumes a colour and watches the rest refute
+          it. The middle two rungs are <em>incomparable</em> — each deletes
+          candidates the other cannot — and yet on 3,000 random boards neither
+          ever finished one the other could not.
+        </p>
+      </section>
+
+      <footer>
+        <p>
+          Every board is checked two independent ways: a search that
+          propagates at each of the five rule levels, and a raw engine that
+          shares no rule, no candidate array and no row reduction with it. The
+          census is checked against formulas instead of against itself — the
+          1×m closed form, a 2×m transfer matrix, the exhaustive injectivity of
+          the full clue map, and the predicted kernel dimension w+h−1. The
+          shipped bank is graded by the weakest rule set that finishes each
+          board without guessing.
+        </p>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

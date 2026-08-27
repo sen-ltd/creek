@@ -1,0 +1,23 @@
+{
+  "name": "creek",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Creek in the browser with five rule sets inside. The numbers sit on the grid's corners, not in its cells: each one counts the shaded cells among the four squares that touch it. Show every corner and the board has a closed form — it is the chequerboard-signed running total of the clues. Erase the border ring and the ambiguity that appears is exactly a rank-one kernel. TypeScript, no runtime deps.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "generate": "vite-node tools/generate.mts",
+    "stats": "vite-node tools/stats.mts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vite-node": "^2.1.5",
+    "vitest": "^2.1.5"
+  },
+  "license": "MIT"
+}
